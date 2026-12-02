@@ -1,0 +1,6 @@
+# never publish the unlocked originals
+private/
+
+# editor / OS
+.idea/
+.DS_Store

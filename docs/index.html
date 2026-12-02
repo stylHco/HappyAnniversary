@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f0c0b">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Happy Anniversary</title>
+  <link rel="icon" href="coin.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Caveat:wght@500;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&family=Abril+Fatface&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+</head>
+<body class="locked">
+  <canvas id="glow" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+  <div id="curtain" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><div class="curtain-mid"><span class="curtain-heart">♥</span><span class="curtain-label"></span></div></div>
+  <canvas id="fw" aria-hidden="true"></canvas>
+  <div id="fx" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+  <div id="cursor" aria-hidden="true"><span class="cursor-label"></span></div>
+
+  <!-- gate -->
+  <div id="gate">
+    <div class="gate-inner">
+      <p class="g-date" id="gDate">A private exhibition</p>
+      <h1 class="g-title"><span class="serif">a little</span><span class="anton">Surprise</span></h1>
+      <form id="codeForm" class="code-form" autocomplete="off" hidden>
+        <label for="codeInput" class="code-label">Enter the code from your ticket</label>
+        <div class="code-row">
+          <input id="codeInput" class="code-input" type="password" inputmode="numeric" maxlength="14" placeholder="••/••/••••" required>
+          <button class="btn" type="submit">Open</button>
+        </div>
+        <p class="code-err" id="codeErr" aria-live="polite"></p>
+      </form>
+      <button class="btn btn-big" id="openBtn" hidden>Open it <span aria-hidden="true">♥</span></button>
+      <p class="g-hint">Sound on, please</p>
+    </div>
+  </div>
+
+  <!-- top bar -->
+  <header class="top">
+    <span class="mark"><span class="serif">us</span><span class="anton">6</span></span>
+    <div class="top-r">
+      <button class="icon-btn" id="sndBtn" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="snd-on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="snd-off" d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+      <button class="icon-btn" id="songBtn" hidden aria-label="Play our song" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
+      <button class="icon-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="menu" id="menu">
+    <nav>
+      <a href="#together">Together</a>
+      <a href="#memories">Memories</a>
+      <a href="#letter">The letter</a>
+      <a href="#surprise">The surprise</a>
+      <a href="#end">Forever</a>
+    </nav>
+    <button class="menu-photos" id="photosOpen" type="button">Photos (curator)</button>
+  </div>
+
+  <main id="main">
+    <!-- 1. hero -->
+    <section class="hero" id="top">
+      <div class="hero-six" aria-hidden="true">6</div>
+      <div class="hero-in">
+        <p class="kicker" data-decode data-t="heroKicker"></p>
+        <h1 class="hero-title">
+          <span class="ht-1 serif">Happy</span>
+          <span class="ht-2 anton">Anniversary</span>
+        </h1>
+        <p class="hero-sub" data-t="heroSub"></p>
+      </div>
+      <div class="scroll-cue" aria-hidden="true"><span></span></div>
+      <a href="#together" class="badge" aria-label="Scroll down">
+        <svg viewBox="0 0 120 120" class="badge-ring" aria-hidden="true"><defs><path id="circ" d="M60 60 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0"/></defs>
+        <text><textPath href="#circ">SCROLL SLOWLY ✦ HAPPY ANNIVERSARY ✦ </textPath></text></svg>
+        <span class="badge-heart">♥</span>
+      </a>
+    </section>
+
+    <section class="statement">
+      <p class="kicker" data-decode>Our story</p>
+      <p class="statement-text" id="statement"></p>
+    </section>
+
+    <!-- 2. counter -->
+    <section class="together" id="together">
+      <p class="kicker" data-decode>Together for</p>
+      <div class="clock" id="clock">
+        <div><b id="cY">0</b><span>years</span></div>
+        <div><b id="cM">0</b><span>months</span></div>
+        <div><b id="cD">0</b><span>days</span></div>
+        <div><b id="cH">0</b><span>hours</span></div>
+        <div><b id="cMi">0</b><span>minutes</span></div>
+        <div><b id="cS">0</b><span>seconds</span></div>
+      </div>
+      <p class="together-total" id="cTotal"></p>
+    </section>
+
+    <section class="marquee" aria-hidden="true">
+      <div class="mq"><span data-t="marquee1"></span><span data-t="marquee1"></span></div>
+      <div class="mq rev outline"><span data-t="marquee2"></span><span data-t="marquee2"></span></div>
+    </section>
+
+    <section class="years" id="years"></section>
+
+    <!-- 3. polaroid stack -->
+    <section class="stack" id="memories">
+      <div class="stack-sticky">
+        <p class="kicker stack-k">Memories</p>
+        <div class="stack-lines">
+          <p class="sl" data-at="0">Every story has a first page…</p>
+          <p class="sl" data-at="0.3">…and a thousand little ones after it.</p>
+          <p class="sl" data-at="0.62">These are some of ours.</p>
+        </div>
+        <div class="pile" id="pile"></div>
+      </div>
+    </section>
+
+    <!-- 4. film strip -->
+    <section class="film" id="film">
+      <div class="film-sticky">
+        <p class="kicker film-k">Year by year</p>
+        <div class="film-track" id="filmTrack"></div>
+      </div>
+    </section>
+
+    <!-- 5. US -->
+    <section class="us" id="us">
+      <div class="us-sticky">
+        <div class="us-word" id="usWord">US</div>
+        <p class="us-cap" id="usCap">Six years of us.</p>
+      </div>
+    </section>
+
+    <!-- 6. letter -->
+    <section class="letter-sec" id="letter">
+      <p class="kicker" data-decode>A letter</p>
+      <div class="paper" id="paper">
+        <div class="fold f1"></div><div class="fold f2"></div>
+        <div class="paper-in">
+          <p class="hand to" id="letterTo"></p>
+          <div id="letterBody"></div>
+          <p class="hand from" id="letterFrom"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. envelope with the two tickets -->
+    <section class="surprise" id="surprise">
+      <p class="kicker" data-decode>One more thing</p>
+      <h2 class="sec-title"><span class="serif">you're invited</span><span class="anton">to a museum</span></h2>
+      <div class="env-stage" id="envStage">
+      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open the envelope">
+        <div class="env-back"></div>
+        <div class="tk tk-host" data-kind="host" role="button" tabindex="-1" aria-label="Open the host pass"><div class="tk-scale"></div><span class="tk-shine"></span></div>
+        <div class="tk tk-guest" data-kind="guest" role="button" tabindex="-1" aria-label="Open your ticket"><div class="tk-scale"></div><span class="tk-shine"></span></div>
+        <div class="env-front"><svg class="env-folds" viewBox="0 0 145 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L72.5 56 L0 100 Z" fill="#e39a92"/><path d="M145 0 L72.5 56 L145 100 Z" fill="#e39a92"/><path d="M0 100 L72.5 50 L145 100 Z" fill="#eaa69e"/><path d="M0 100 L72.5 50 L145 100" fill="none" stroke="#c97f77" stroke-width=".5"/><path d="M0 0 L72.5 56 L145 0" fill="none" stroke="#c97f77" stroke-width=".35" opacity=".6"/></svg><span class="env-to">for you</span></div>
+        <div class="env-flap"></div>
+        <div class="env-seal"><span class="seal-l">♥</span><span class="seal-r">♥</span></div>
+      </div>
+      </div>
+      <p class="env-hint" id="envHint">Tap the envelope</p>
+      <button class="btn ghost small env-seal-btn" id="envClose" type="button" hidden>Seal it again ♥</button>
+    </section>
+
+    <section class="marquee" aria-hidden="true">
+      <div class="mq"><span data-t="marquee3"></span><span data-t="marquee3"></span></div>
+      <div class="mq rev outline"><span data-t="marquee4"></span><span data-t="marquee4"></span></div>
+    </section>
+
+    <footer class="end" id="end">
+      <p class="end-big"><span class="serif">happy</span><span class="anton">anniversary</span></p>
+      <p class="end-small" data-t="endSmall"></p>
+      <button class="btn rose" id="fwBtn" type="button">More fireworks ♥</button>
+    </footer>
+  </main>
+
+  <!-- photos panel -->
+  <div class="panel" id="photosPanel" hidden role="dialog" aria-modal="true" aria-labelledby="ppTitle">
+    <div class="panel-box">
+      <h2 id="ppTitle" class="panel-title">Photos</h2>
+      <form id="ppPin" class="pp-pin" autocomplete="off">
+        <label for="ppPinInput">Curator PIN</label>
+        <div class="code-row"><input id="ppPinInput" type="password" inputmode="numeric" maxlength="8" required><button class="btn small" type="submit">Open</button></div>
+        <p class="code-err" id="ppErr" aria-live="polite"></p>
+      </form>
+      <div id="ppList" class="pp-list" hidden></div>
+      <p class="pp-note" id="ppNote" hidden>Photos chosen here are saved on this phone only. To show them on every phone, put them in the private/photos folder and run the lock tool.</p>
+      <div class="panel-actions"><button class="btn small" id="ppDone" type="button">Done</button></div>
+    </div>
+  </div>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="js/tickets.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
