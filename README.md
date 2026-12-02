@@ -33,6 +33,7 @@ The site then lives at `https://stylhco.github.io/HappyAnniversary/`.
 
 ## Photos from the phone (optional)
 Menu → **Photos (curator)** → PIN from `config.js`. Saved on that phone only, never uploaded.
+To make a phone photo permanent for everyone: tap **Save file** next to it (downloads `01.jpg` … `10.jpg`), put the file in `private/photos`, run `node tools/lock.mjs` and push.
 
 ## Try it locally
 Double-click `docs/index.html`, or `cd docs && python3 -m http.server 8080` → `http://localhost:8080`.

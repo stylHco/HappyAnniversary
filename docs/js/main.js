@@ -635,7 +635,7 @@ function buildPanel() {
         <div class="pp-info"><b>${pad2(i + 1)} · ${p.caption || "Photo"}</b>
           <small>${up ? "Uploaded on this phone" : photoOk[i] ? "From the photos folder" : "Empty"}</small>
           <div class="pp-btns"><label class="btn small"><input type="file" accept="image/*" data-i="${i}" hidden>${up ? "Change" : "Choose photo"}</label>
-          ${up ? `<button type="button" class="btn ghost small" data-rm="${i}">Remove</button>` : ""}</div></div></div>`;
+          ${up ? `<button type="button" class="btn ghost small" data-save="${i}">Save file</button><button type="button" class="btn ghost small" data-rm="${i}">Remove</button>` : ""}</div></div></div>`;
     }).join("");
     $$("input[type=file]", list).forEach(inp => inp.onchange = async () => {
       const f = inp.files && inp.files[0]; if (!f) return;
@@ -645,6 +645,15 @@ function buildPanel() {
       hydratePhotos(); paint();
     });
     $$("[data-rm]", list).forEach(b => b.onclick = async () => { await Photos.remove(+b.dataset.rm); hydratePhotos(); paint(); });
+    // Photos chosen here stay on this phone. "Save file" downloads one as 01.jpg … 10.jpg:
+    // put it in private/photos, run  node tools/lock.mjs  and push, and every phone sees it (encrypted).
+    $$("[data-save]", list).forEach(b => b.onclick = () => {
+      const i = +b.dataset.save, src = Photos.get(i); if (!src) return;
+      const name = `${ANNIV.photos[i].file || pad2(i + 1)}.jpg`;
+      const a = document.createElement("a"); a.href = src; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      toast(`Saved ${name}. Put it in private/photos and run the lock tool`);
+    });
   }
 }
 
