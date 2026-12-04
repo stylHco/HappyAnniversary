@@ -14,11 +14,11 @@
   --gold: #ffd84a;
   --muted: #b3a491;
   --line: rgba(246, 236, 223, .18);
-  --f-display: "Anton", Impact, "Arial Narrow", sans-serif;
-  --f-serif: "Instrument Serif", Georgia, serif;
+  --f-display: "Anton", "Fira Sans Extra Condensed", Impact, "Arial Narrow", sans-serif;
+  --f-serif: "Instrument Serif", "EB Garamond", Georgia, serif;
   --f-hand: "Caveat", "Segoe Print", cursive;
   --f-body: "Inter", system-ui, -apple-system, sans-serif;
-  --f-mono: "Space Mono", ui-monospace, monospace;
+  --f-mono: "Space Mono", "Fira Mono", ui-monospace, monospace;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --ease-io: cubic-bezier(.76, 0, .24, 1);
   --spring: cubic-bezier(.34, 1.56, .64, 1);
@@ -388,3 +388,19 @@ img, svg, a { -webkit-user-drag: none; user-drag: none; }
 input, textarea, .panel-box input { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 ::selection { background: transparent; }
 input::selection { background: rgba(255, 216, 74, .4); }
+
+/* language switch */
+.lang { display: flex; align-items: center; height: 46px; padding: 4px; border-radius: 999px; border: 1px solid var(--line); background: rgba(15, 12, 11, .55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.lang button { min-width: 38px; height: 100%; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--cream); font-family: var(--f-mono); font-size: 12px; font-weight: 700; letter-spacing: .08em; cursor: pointer; transition: background .25s, color .25s; }
+.lang button[aria-pressed="true"] { background: var(--gold); color: var(--ink); }
+.lang button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.lang-gate { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: var(--gr); z-index: 2; }
+html.resuming .gate-inner, html.resuming .lang-gate { visibility: hidden; }
+
+/* Greek: the Latin display fonts have no Greek letters, so Greek text falls back to
+   Fira Sans Extra Condensed / EB Garamond / Fira Mono; the handwriting becomes Garamond italic */
+html[lang="el"] { --f-hand: "EB Garamond", Georgia, serif; }
+html[lang="el"] .hand, html[lang="el"] #letterBody p, html[lang="el"] .polaroid .cap, html[lang="el"] .frame-cap, html[lang="el"] .env-to { font-style: italic; font-weight: 600; }
+html[lang="el"] .clock span { letter-spacing: .06em; }
+html[lang="el"] .us-word { font-size: 30vw; }
+html[lang="el"] .menu nav a { font-size: clamp(40px, 10vw, 96px); }

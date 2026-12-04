@@ -9,7 +9,7 @@ const ease = t => 1 - Math.pow(1 - clamp(t), 3);
 const easeIO = t => { t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
 const pad2 = n => String(n).padStart(2, "0");
 const REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789♥·";
+const GLYPHS = (LANG === "el" ? "ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ" : "ABCDEFGHIJKLMNOPQRSTUVWXYZ") + "0123456789♥·";
 
 function toast(text) {
   const t = document.createElement("div");
@@ -183,7 +183,7 @@ function shrink(file) {
 }
 const secretUrl = {};
 const photoUrl = i => Photos.get(i) || secretUrl[i] || "";
-const phHTML = i => `<div class="ph" data-i="${i}"><img alt="${(ANNIV.photos[i].caption || "").replace(/"/g, "&quot;")}"><div class="ph-empty"><b>${pad2(i + 1)}</b>Add a photo<br>private/photos/${ANNIV.photos[i].file || pad2(i + 1)}.jpg</div></div>`;
+const phHTML = i => `<div class="ph" data-i="${i}"><img alt="${(ANNIV.photos[i].caption || "").replace(/"/g, "&quot;")}"><div class="ph-empty"><b>${pad2(i + 1)}</b>${t("addPhoto")}<br>private/photos/${ANNIV.photos[i].file || pad2(i + 1)}.jpg</div></div>`;
 const photoOk = {};
 function hydratePhotos() {
   $$(".ph[data-i]").forEach(ph => {
@@ -241,7 +241,7 @@ function unlock() {
     const form = $("#codeForm"), err = $("#codeErr"), btn = $("button", form), input = $("#codeInput");
     decode($("#gDate"), 1400);
     const tryCode = async (code, silent) => {
-      btn.disabled = true; btn.textContent = "…";
+      btn.disabled = true; btn.textContent = "…"; btn.removeAttribute("data-l");
       try {
         const data = await Vault.open(code);
         try { localStorage.setItem("annivCode", Vault.norm(code)); } catch (x) {}
@@ -249,16 +249,16 @@ function unlock() {
         res(data); return true;
       } catch (e) {
         if (!silent) {
-          err.textContent = e.insecure ? "This address can't unlock it. Use the https link (GitHub Pages), localhost, or open index.html directly." : e.missing ? "The locked files are missing. Run the lock tool, then upload the vault folder." : e.name === "OperationError" ? "Not quite. Look at your ticket." : "Something went wrong. Reload and try again.";
+          err.dataset.l = e.insecure ? "errInsecure" : e.missing ? "errMissing" : e.name === "OperationError" ? "errWrong" : "errOther"; err.textContent = t(err.dataset.l);
           input.value = ""; form.classList.remove("nope"); void form.offsetWidth; form.classList.add("nope");
         }
-        form.hidden = false; return false;
-      } finally { btn.disabled = false; btn.textContent = "Open"; }
+        form.hidden = false; document.documentElement.classList.remove("resuming"); return false;
+      } finally { btn.disabled = false; btn.dataset.l = "open"; btn.textContent = t("open"); }
     };
     form.onsubmit = e => { e.preventDefault(); tryCode(input.value, false); };
     let saved = null;
     try { saved = localStorage.getItem("annivCode"); } catch (x) {}
-    if (saved) tryCode(saved, true); else form.hidden = false;
+    if (saved) tryCode(saved, true); else { form.hidden = false; document.documentElement.classList.remove("resuming"); }
   });
 }
 function waitOpen() {
@@ -276,6 +276,34 @@ function waitOpen() {
       res();
     };
   });
+}
+// ---------- language switch ----------
+// Before the vault opens only the gate is on screen, so it just re-labels.
+// Afterwards the page is rebuilt by reloading; it skips the gate and
+// comes back to the same spot.
+let built = false;
+function setLang(code) {
+  if (!I18N[code] || code === LANG) return;
+  try { localStorage.setItem("annivLang", code); } catch (e) {}
+  if (!built) { LANG = code; applyLang(); return; }
+  try { sessionStorage.setItem("annivResume", JSON.stringify({ y: scrollY, entered })); } catch (e) {}
+  location.reload();
+}
+function takeResume() {
+  let r = null;
+  try { r = JSON.parse(sessionStorage.getItem("annivResume")); sessionStorage.removeItem("annivResume"); } catch (e) {}
+  return r;
+}
+function enterNow(y) {
+  entered = true;
+  $("#gate").hidden = true;
+  document.body.classList.remove("locked");
+  document.body.classList.add("go");
+  document.documentElement.classList.remove("resuming");
+  // the browser wants a tap before music plays again
+  addEventListener("pointerdown", () => { if (!song || song.paused) startSong(); }, { once: true });
+  const go = () => (lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y));
+  requestAnimationFrame(() => { go(); setTimeout(go, 400); });
 }
 function fillText() {
   $$("[data-t]").forEach(el => {
@@ -321,7 +349,7 @@ function together() {
     const S = Math.floor(rest / 1e3);
     set("#cY", y); set("#cM", m); set("#cD", D); set("#cH", H); set("#cMi", Mi); set("#cS", S);
     const days = Math.floor((now - start) / 864e5);
-    $("#cTotal").textContent = `That's ${days.toLocaleString()} days, ${Math.floor((now - start) / 36e5).toLocaleString()} hours, and every single one counted.`;
+    $("#cTotal").textContent = t("total", { d: days.toLocaleString(LANG), h: Math.floor((now - start) / 36e5).toLocaleString(LANG) });
   };
   tick(); setInterval(tick, 1000);
 }
@@ -446,7 +474,7 @@ function buildEnvelope() {
     }
     await sleep(450);
     Snd.fanfare(); Glow.burst(); confetti();
-    hint.textContent = "Tap a ticket";
+    hint.textContent = t("tapTicket");
     closeBtn.hidden = false;
     state = "open";
   };
@@ -454,7 +482,7 @@ function buildEnvelope() {
   const close = async () => {
     if (state !== "open") return;
     state = "busy"; Snd.init();
-    closeBtn.hidden = true; hint.textContent = "Sealing…";
+    closeBtn.hidden = true; hint.textContent = t("sealing");
     // tickets go back in, the back one first
     for (const k of [1, 0]) {
       const tk = tks[k], f = finals[k];
@@ -480,7 +508,7 @@ function buildEnvelope() {
     await sleep(720);
     env.classList.remove("stamp", "squash", "open");
     Snd.chime();
-    hint.textContent = "Tap the envelope";
+    hint.textContent = t("tapEnvelope");
     state = "closed";
   };
 
@@ -496,7 +524,7 @@ function openTicket(kind) {
   Snd.whoosh(); setTimeout(() => Snd.sparkle(), 350);
   const v = document.createElement("div");
   v.className = "tk-view";
-  v.innerHTML = `<button class="btn small tk-close" type="button">Close</button><div class="tk-big">${ticketHTML(kind)}<span class="tk-holo"></span><span class="tk-shine"></span></div><p class="tk-tip">Tilt it · drag it</p>`;
+  v.innerHTML = `<button class="btn small tk-close" type="button">${t("close")}</button><div class="tk-big">${ticketHTML(kind)}<span class="tk-holo"></span><span class="tk-shine"></span></div><p class="tk-tip">${t("tilt")}</p>`;
   document.body.appendChild(v);
   const big = $(".tk-big", v);
   let base = "", tx = 0, ty = 0;
@@ -623,7 +651,7 @@ function buildPanel() {
   panel.addEventListener("click", e => { if (e.target === panel) close(); });
   $("#ppPin").onsubmit = e => {
     e.preventDefault();
-    if ($("#ppPinInput").value.trim() !== ANNIV.curatorPin) { $("#ppErr").textContent = "Wrong PIN."; $("#ppPinInput").value = ""; return; }
+    if ($("#ppPinInput").value.trim() !== ANNIV.curatorPin) { $("#ppErr").textContent = t("wrongPin"); $("#ppPinInput").value = ""; return; }
     $("#ppPin").hidden = true; $("#ppList").hidden = false; $("#ppNote").hidden = false; paint();
   };
   function paint() {
@@ -632,16 +660,16 @@ function buildPanel() {
       const up = Photos.get(i), src = up || (photoOk[i] ? secretUrl[i] : null);
       return `<div class="pp-row">
         <div class="pp-thumb">${src ? `<img src="${src}" alt="">` : pad2(i + 1)}</div>
-        <div class="pp-info"><b>${pad2(i + 1)} · ${p.caption || "Photo"}</b>
-          <small>${up ? "Uploaded on this phone" : photoOk[i] ? "From the photos folder" : "Empty"}</small>
-          <div class="pp-btns"><label class="btn small"><input type="file" accept="image/*" data-i="${i}" hidden>${up ? "Change" : "Choose photo"}</label>
-          ${up ? `<button type="button" class="btn ghost small" data-save="${i}">Save file</button><button type="button" class="btn ghost small" data-rm="${i}">Remove</button>` : ""}</div></div></div>`;
+        <div class="pp-info"><b>${pad2(i + 1)} · ${p.caption || t("photo")}</b>
+          <small>${up ? t("upHere") : photoOk[i] ? t("fromFolder") : t("empty")}</small>
+          <div class="pp-btns"><label class="btn small"><input type="file" accept="image/*" data-i="${i}" hidden>${up ? t("change") : t("choosePhoto")}</label>
+          ${up ? `<button type="button" class="btn ghost small" data-save="${i}">${t("saveFile")}</button><button type="button" class="btn ghost small" data-rm="${i}">${t("remove")}</button>` : ""}</div></div></div>`;
     }).join("");
     $$("input[type=file]", list).forEach(inp => inp.onchange = async () => {
       const f = inp.files && inp.files[0]; if (!f) return;
       inp.closest(".pp-row").classList.add("busy");
-      try { const ok = await Photos.set(+inp.dataset.i, await shrink(f)); toast(ok ? "Photo saved" : "Added, but this browser can't keep it"); }
-      catch (e) { toast("That file isn't a photo"); }
+      try { const ok = await Photos.set(+inp.dataset.i, await shrink(f)); toast(ok ? t("photoSaved") : t("cantKeep")); }
+      catch (e) { toast(t("notPhoto")); }
       hydratePhotos(); paint();
     });
     $$("[data-rm]", list).forEach(b => b.onclick = async () => { await Photos.remove(+b.dataset.rm); hydratePhotos(); paint(); });
@@ -652,7 +680,7 @@ function buildPanel() {
       const name = `${ANNIV.photos[i].file || pad2(i + 1)}.jpg`;
       const a = document.createElement("a"); a.href = src; a.download = name;
       document.body.appendChild(a); a.click(); a.remove();
-      toast(`Saved ${name}. Put it in private/photos and run the lock tool`);
+      toast(t("savedName", { name }));
     });
   }
 }
@@ -663,9 +691,9 @@ function buildMenu() {
   b.onclick = () => { Snd.init(); const on = !document.body.classList.contains("menu-open"); document.body.classList.toggle("menu-open", on); b.setAttribute("aria-expanded", on); on ? Snd.whoosh() : Snd.swoosh(); };
   $$(".menu nav a").forEach((a, i) => a.style.setProperty("--i", i));
   const sb = $("#sndBtn");
-  const paintSnd = () => { sb.classList.toggle("muted", Snd.muted); sb.setAttribute("aria-pressed", !Snd.muted); sb.setAttribute("aria-label", Snd.muted ? "Sound off" : "Sound on"); };
+  const paintSnd = () => { sb.classList.toggle("muted", Snd.muted); sb.setAttribute("aria-pressed", !Snd.muted); sb.setAttribute("aria-label", Snd.muted ? t("soundOff") : t("soundOn")); };
   paintSnd();
-  sb.onclick = () => { Snd.init(); Snd.toggle(); paintSnd(); if (!Snd.muted) Snd.bubble(); if (song) song.muted = Snd.muted; toast(Snd.muted ? "Sound off" : "Sound on"); };
+  sb.onclick = () => { Snd.init(); Snd.toggle(); paintSnd(); if (!Snd.muted) Snd.bubble(); if (song) song.muted = Snd.muted; toast(Snd.muted ? t("soundOff") : t("soundOn")); };
   $$(".menu nav a").forEach(a => a.onclick = () => document.body.classList.remove("menu-open"));
   $("#songBtn").hidden = true;
   $("#songBtn").onclick = () => { if (!song) return startSong(); if (song.paused) song.play().then(() => setSongBtn(true)); else { song.pause(); setSongBtn(false); } };
@@ -709,11 +737,11 @@ function cursor() {
   addEventListener("pointerup", () => c.classList.remove("down"));
   (function loop() { cx += (x - cx) * .25; cy += (y - cy) * .25; c.style.transform = `translate3d(${cx}px,${cy}px,0)`; requestAnimationFrame(loop); })();
   document.addEventListener("pointerover", e => {
-    const t = e.target.closest("[data-cursor], a, button, label, .envelope, .tk.outside");
-    let text = t ? (t.dataset.cursor || "") : "";
-    if (t && t.classList.contains("envelope")) text = t.classList.contains("open") ? "" : "Open";
-    if (t && t.classList.contains("tk")) text = "View";
-    c.classList.toggle("hover", !!t); c.classList.toggle("label", !!text); lab.textContent = text;
+    const tg = e.target.closest("[data-cursor], a, button, label, .envelope, .tk.outside");
+    let text = tg ? (tg.dataset.cursor || "") : "";
+    if (tg && tg.classList.contains("envelope")) text = tg.classList.contains("open") ? "" : t("open");
+    if (tg && tg.classList.contains("tk")) text = t("cView");
+    c.classList.toggle("hover", !!tg); c.classList.toggle("label", !!text); lab.textContent = text;
   });
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -746,7 +774,7 @@ function wireJumps() {
     const id = a.getAttribute("href").slice(1); if (!id) return;
     e.preventDefault();
     document.body.classList.remove("menu-open");
-    curtainTo(id, a.textContent.trim() && !a.classList.contains("badge") ? a.textContent.trim() : "Together");
+    curtainTo(id, a.textContent.trim() && !a.classList.contains("badge") ? a.textContent.trim() : t("navTogether"));
     Snd.init();
   }));
 }
@@ -886,8 +914,15 @@ function revealVariants() {
 document.addEventListener("DOMContentLoaded", async () => {
   Glow.start();
   smoothScroll(); cursor(); progressBar();
+  applyLang();
+  document.addEventListener("click", e => { const b = e.target.closest(".lang [data-lang]"); if (b) setLang(b.dataset.lang); });
+  const resume = takeResume();
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  if (!resume) document.documentElement.classList.remove("resuming");
+  else setTimeout(() => document.documentElement.classList.remove("resuming"), 4000);
   const data = await unlock();
-  ANNIV = data.config;
+  ANNIV = localize(data.config);
+  built = true;
   fillText();
   $$(".sec-title, .end-big").forEach(splitRise);
   heroLetters(); revealVariants();
@@ -898,7 +933,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   hydratePhotos();
   together();
   loadSecrets();
-  await waitOpen();
+  if (resume && resume.entered) enterNow(+resume.y || 0);
+  else { document.documentElement.classList.remove("resuming"); await waitOpen(); }
   wireJumps();
   reveals();
   setTimeout(fitTickets, 300);

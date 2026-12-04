@@ -27,22 +27,22 @@ const TICKET_ICONS = {
 };
 
 function ticketHTML(kind) {
-  const t = { icon: TICKET_ICONS[kind], ...ANNIV.tickets[kind] }, a = t.accent;
-  const field = ([k, v]) => `<div style="display:flex;flex-direction:column;gap:4px"><p style="margin:0;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#a89d7c">${k}</p><p style="margin:0;font-size:18px;font-weight:700">${v}</p></div>`;
-  const code = t.code ? `<div style="display:flex;flex-direction:column;gap:4px;padding:6px 12px;margin:-6px 0;border:1.5px solid ${a};border-radius:10px;background:rgba(27,26,20,.75)"><p style="margin:0;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${a}">Access code</p><p style="margin:0;font-size:18px;font-weight:700;letter-spacing:1px">${t.code}</p></div>` : "";
-  return `<div class="tk-card" style="width:900px;height:340px;box-sizing:border-box;display:flex;background:#1b1a14;border-radius:18px;overflow:hidden;font-family:'Space Mono',monospace;color:#f3e9c6;position:relative;line-height:1.3">
+  const tk = { icon: TICKET_ICONS[kind], ...ANNIV.tickets[kind] }, a = tk.accent;
+  const field = ([k, v]) => `<div style="display:flex;flex-direction:column;gap:4px"><p style="margin:0;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#a89d7c">${k}</p><p style="margin:0;font-size:18px;font-weight:700;white-space:nowrap">${v}</p></div>`;
+  const code = tk.code ? `<div style="display:flex;flex-direction:column;gap:4px;padding:6px 12px;margin:-6px 0;border:1.5px solid ${a};border-radius:10px;background:rgba(27,26,20,.75)"><p style="margin:0;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${a}">${t("accessCode")}</p><p style="margin:0;font-size:18px;font-weight:700;letter-spacing:1px">${tk.code}</p></div>` : "";
+  return `<div class="tk-card" style="width:900px;height:340px;box-sizing:border-box;display:flex;background:#1b1a14;border-radius:18px;overflow:hidden;font-family:'Space Mono','Fira Mono',monospace;color:#f3e9c6;position:relative;line-height:1.3">
   <div style="flex:1 1 auto;box-sizing:border-box;padding:34px 40px;display:flex;flex-direction:column;justify-content:space-between;position:relative;border-right:3px dashed ${a}">
     ${TICKET_DINO}
-    <div style="display:flex;align-items:center;gap:12px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${a}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t.icon}</svg><p style="margin:0;font-size:13px;letter-spacing:4px;text-transform:uppercase;color:${a};font-weight:700">${t.kicker}</p></div>
-    <div style="display:flex;flex-direction:column;gap:6px;position:relative"><p style="margin:0;font-family:'Abril Fatface',serif;font-size:58px;line-height:1;color:#f3e9c6">The Golden Dino Museum</p><p style="margin:0;font-size:17px;color:#d8cba2">${t.sub}</p></div>
-    <div style="display:flex;gap:${t.code ? 26 : 40}px;position:relative">${t.fields.map(field).join("")}${code}</div>
+    <div style="display:flex;align-items:center;gap:12px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${a}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${tk.icon}</svg><p style="margin:0;font-size:13px;letter-spacing:4px;text-transform:uppercase;color:${a};font-weight:700">${tk.kicker}</p></div>
+    <div style="display:flex;flex-direction:column;gap:6px;position:relative"><p style="margin:0;font-family:'Abril Fatface','Noto Serif Display',serif;font-size:${t("museumSize")}px;line-height:1;white-space:nowrap;color:#f3e9c6">${t("museum")}</p><p style="margin:0;font-size:17px;color:#d8cba2">${tk.sub}</p></div>
+    <div style="display:flex;gap:${tk.code ? 26 : 40}px;position:relative">${tk.fields.map(field).join("")}${code}</div>
   </div>
   <div class="tk-stub" style="flex:0 0 210px;box-sizing:border-box;padding:30px 24px;background:${a};color:#1b1a14;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center">
-    <p style="margin:0;font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:700">${t.noLabel}</p>
-    <p style="margin:0;font-family:'Abril Fatface',serif;font-size:48px;line-height:1">${t.no}</p>
-    <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><p style="margin:0;font-family:'Abril Fatface',serif;font-size:22px;line-height:1">Scan me</p>
-      <div style="width:114px;height:114px;box-sizing:border-box;border-radius:57px;border:3px dashed #1b1a14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1b1a14" stroke-width="2" stroke-linecap="round"><path d="M6 8.5a5 5 0 0 1 0 7"/><path d="M9.5 6a9 9 0 0 1 0 12"/><path d="M13 3.5a13 13 0 0 1 0 17"/></svg><p style="margin:0;font-size:11px;line-height:1.2">NFC sticker<br>goes here</p></div></div>
-    <p style="margin:0;font-size:12px;line-height:1.5;font-weight:700">${t.foot}</p>
+    <p style="margin:0;font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:700">${tk.noLabel}</p>
+    <p style="margin:0;font-family:'Abril Fatface','Noto Serif Display',serif;font-size:48px;line-height:1">${tk.no}</p>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><p style="margin:0;font-family:'Abril Fatface','Noto Serif Display',serif;font-size:22px;line-height:1">${t("scanMe")}</p>
+      <div style="width:114px;height:114px;box-sizing:border-box;border-radius:57px;border:3px dashed #1b1a14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1b1a14" stroke-width="2" stroke-linecap="round"><path d="M6 8.5a5 5 0 0 1 0 7"/><path d="M9.5 6a9 9 0 0 1 0 12"/><path d="M13 3.5a13 13 0 0 1 0 17"/></svg><p style="margin:0;font-size:11px;line-height:1.2">${t("nfc")}</p></div></div>
+    <p style="margin:0;font-size:12px;line-height:1.5;font-weight:700">${tk.foot}</p>
   </div>
 </div>`;
 }

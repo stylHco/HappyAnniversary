@@ -20,6 +20,11 @@ private/   ← your originals: config.js, photos/, music/   NOT in git (.gitigno
    git add docs && git commit -m "Update vault" && git push
    ```
 
+## Languages (English / Ελληνικά)
+The EN · ΕΛ switch sits at the top of the page and on the code screen, and the choice is remembered.
+- Page words (buttons, titles, hints): `docs/js/i18n.js`.
+- Personal texts (letter, captions, story, tickets): the `el: { … }` block at the end of `private/config.js`. Anything left out there shows in English. Run the lock tool after editing it.
+
 ## Publish on GitHub Pages (once)
 Repository **Settings → Pages → Source: GitHub Actions**. After that, every push to `main` deploys `docs/` automatically (`.github/workflows/pages.yml`, which also refuses to publish if anything unencrypted slipped in).
 The site then lives at `https://stylhco.github.io/HappyAnniversary/`.
