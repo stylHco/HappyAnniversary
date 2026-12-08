@@ -34,7 +34,7 @@ function ticketHTML(kind) {
   <div style="flex:1 1 auto;min-width:0;box-sizing:border-box;padding:34px 40px;display:flex;flex-direction:column;justify-content:space-between;position:relative;border-right:3px dashed ${a}">
     ${TICKET_DINO}
     <div style="display:flex;align-items:center;gap:12px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${a}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${tk.icon}</svg><p style="margin:0;font-size:13px;letter-spacing:4px;text-transform:uppercase;color:${a};font-weight:700">${tk.kicker}</p></div>
-    <div style="display:flex;flex-direction:column;gap:6px;position:relative"><p style="margin:0;font-family:'Abril Fatface','Noto Serif Display',serif;font-size:${t("museumSize")}px;line-height:1;white-space:nowrap;color:#f3e9c6">${t("museum")}</p><p style="margin:0;font-size:17px;color:#d8cba2">${tk.sub}</p></div>
+    <div style="display:flex;flex-direction:column;gap:6px;position:relative"><p style="margin:0;font-family:'Abril Fatface','Noto Serif Display',serif;font-size:${t("museumSize")}px;line-height:1;color:#f3e9c6">${t("museum")}</p><p style="margin:0;font-size:17px;color:#d8cba2">${tk.sub}</p></div>
     <div style="display:flex;flex-wrap:wrap;column-gap:${tk.code ? 26 : 40}px;row-gap:16px;position:relative">${tk.fields.map(field).join("")}${code}</div>
   </div>
   <div class="tk-stub" style="flex:0 0 210px;box-sizing:border-box;padding:30px 24px;background:${a};color:#1b1a14;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center">
