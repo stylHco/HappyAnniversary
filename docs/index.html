@@ -33,7 +33,7 @@
       <form id="codeForm" class="code-form" autocomplete="off" hidden>
         <label for="codeInput" class="code-label" data-l="codeLabel">Enter the code from your ticket</label>
         <div class="code-row">
-          <input id="codeInput" class="code-input" type="password" inputmode="numeric" maxlength="14" placeholder="••/••/••••" required>
+          <input id="codeInput" class="code-input" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="64" placeholder="••••••••" required>
           <button class="btn" type="submit" data-l="open">Open</button>
         </div>
         <p class="code-err" id="codeErr" aria-live="polite"></p>
